@@ -1178,6 +1178,16 @@
     }
 
     const FIREBASE_CONFIG_STORAGE_KEY = 'harvest_master_firebase_config';
+    // 구글 콘솔에서 발급된 기본 영구 연동 키값
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAFEQ3b54UHkvVtljYwMNGewjn_urQjCvQ",
+      authDomain: "harvest-master.firebaseapp.com",
+      projectId: "harvest-master",
+      storageBucket: "harvest-master.firebasestorage.app",
+      messagingSenderId: "1054409408374",
+      appId: "1:1054409408374:web:d643f43163ff8e794b8457"
+    };
+
     let firestoreDb = null;
     let firestoreUnsubscribe = null;
     let isRemoteUpdating = false;
@@ -1232,17 +1242,19 @@
 
     function initFirebaseModule() {
       const savedConfigStr = localStorage.getItem(FIREBASE_CONFIG_STORAGE_KEY);
-      if (!savedConfigStr) {
-        updateCloudStatusUI(false);
+      if (savedConfigStr === 'OFF') {
+        updateCloudStatusUI(false, '', '클라우드 연동 일시 해제됨');
         return;
       }
-      try {
-        const config = JSON.parse(savedConfigStr);
-        connectFirebaseWithConfig(config, false);
-      } catch (e) {
-        console.error('Firebase config load error:', e);
-        updateCloudStatusUI(false);
+      let config = DEFAULT_FIREBASE_CONFIG;
+      if (savedConfigStr) {
+        try {
+          config = JSON.parse(savedConfigStr);
+        } catch (e) {
+          console.warn('Using default Firebase config due to parse error');
+        }
       }
+      connectFirebaseWithConfig(config, false);
     }
 
     function connectFirebaseWithConfig(config, showToastMsg = true) {
@@ -1327,8 +1339,10 @@
       const modal = document.getElementById('firebaseModal');
       if (modal) modal.classList.remove('hidden');
       const saved = localStorage.getItem(FIREBASE_CONFIG_STORAGE_KEY);
-      if (saved) {
+      if (saved && saved !== 'OFF') {
         document.getElementById('firebaseConfigInput').value = saved;
+      } else {
+        document.getElementById('firebaseConfigInput').value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
       }
     }
 
@@ -1379,7 +1393,7 @@
 
     function disconnectFirebase() {
       if (!confirm('Firebase 연동을 해제하시겠습니까? 로컬 저장소 모드로 전환됩니다.')) return;
-      localStorage.removeItem(FIREBASE_CONFIG_STORAGE_KEY);
+      localStorage.setItem(FIREBASE_CONFIG_STORAGE_KEY, 'OFF');
       if (firestoreUnsubscribe) firestoreUnsubscribe();
       firestoreDb = null;
       updateCloudStatusUI(false);
