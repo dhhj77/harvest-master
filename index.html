@@ -54,9 +54,15 @@
     .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    .calendar-cell { min-height: 72px; }
+    .calendar-cell { 
+      min-height: 85px; 
+      word-break: break-all;
+    }
     @media (max-width: 768px) {
-      .calendar-cell { min-height: 48px; }
+      .calendar-cell { 
+        min-height: 70px; 
+        padding: 2px !important;
+      }
     }
   </style>
 </head>
@@ -100,11 +106,11 @@
   <!-- Mobile Segmented Navigation Bar (스마트폰 전용 퀵 탭: lg 미만 화면에서 표시) -->
   <div class="lg:hidden sticky top-14 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-3 py-1.5 shadow-xs">
     <div class="grid grid-cols-4 gap-1 p-1 bg-slate-200/80 rounded-xl text-xs font-bold">
-      <button type="button" onclick="switchMobileSection('prospects')" id="mTabProspects" class="py-1.5 rounded-lg text-center transition-all bg-brand-600 text-white shadow-xs font-black cursor-pointer">
-        👥 섭외자
-      </button>
-      <button type="button" onclick="switchMobileSection('calendar')" id="mTabCalendar" class="py-1.5 rounded-lg text-center transition-all text-slate-700 hover:text-slate-900 font-bold cursor-pointer">
+      <button type="button" onclick="switchMobileSection('calendar')" id="mTabCalendar" class="py-1.5 rounded-lg text-center transition-all bg-brand-600 text-white shadow-xs font-black cursor-pointer">
         📅 캘린더
+      </button>
+      <button type="button" onclick="switchMobileSection('prospects')" id="mTabProspects" class="py-1.5 rounded-lg text-center transition-all text-slate-700 hover:text-slate-900 font-bold cursor-pointer">
+        👥 섭외자
       </button>
       <button type="button" onclick="switchMobileSection('course')" id="mTabCourse" class="py-1.5 rounded-lg text-center transition-all text-slate-700 hover:text-slate-900 font-bold cursor-pointer">
         🎯 개강
@@ -164,13 +170,13 @@
           <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
         </div>
 
-        <!-- Selected Date Drawer -->
-        <div id="selectedDateScheduleBox" class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+        <!-- Selected Date Drawer (클리핑 없이 여러 줄 자동 줄바꿈) -->
+        <div id="selectedDateScheduleBox" class="mt-4 pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2">
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-extrabold text-slate-800" id="selectedDateLabel">오늘의 일정</span>
             <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 font-black text-[11px]" id="selectedDateCount">0건</span>
           </div>
-          <div id="selectedDateChips" class="flex items-center gap-1.5 overflow-x-auto max-w-[75%] custom-scrollbar py-0.5">
+          <div id="selectedDateChips" class="flex flex-wrap items-center gap-1.5 w-full sm:max-w-[75%] py-0.5">
             <span class="text-slate-400 italic text-[11px]">등록된 일정이 없습니다.</span>
           </div>
         </div>
@@ -435,8 +441,18 @@
             <option value="센터">센터</option>
           </select>
 
+          <!-- 목표 개강 연도 & 월 필터 -->
+          <select id="filterYear" onchange="renderProspectTable()" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 font-bold hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-2xs cursor-pointer">
+            <option value="ALL">목표연도 전체</option>
+            <option value="2025">2025년</option>
+            <option value="2026">2026년</option>
+            <option value="2027">2027년</option>
+            <option value="2028">2028년</option>
+            <option value="장기">장기</option>
+          </select>
+
           <select id="filterMonth" onchange="renderProspectTable()" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 font-bold hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-2xs cursor-pointer">
-            <option value="ALL">목표개강 전체</option>
+            <option value="ALL">목표월 전체</option>
             <option value="1월">1월</option>
             <option value="2월">2월</option>
             <option value="3월">3월</option>
@@ -484,7 +500,7 @@
               <th class="py-2.5 px-3 text-center w-12 border-r border-slate-200">번호</th>
               <th class="py-2.5 px-3 text-center w-20 border-r border-slate-200">오픈여부</th>
               <th class="py-2.5 px-2 text-center w-28 border-r border-slate-200" title="30가지 정보지 작성 여부">30가지 정보지</th>
-              <th class="py-2.5 px-3 text-center w-24 border-r border-slate-200">목표개강</th>
+              <th class="py-2.5 px-2 text-center w-32 border-r border-slate-200">목표개강 (연/월)</th>
               <th class="py-2.5 px-3 text-center w-24 border-r border-slate-300">전도단계</th>
 
               <th class="py-2.5 px-3 text-left w-20 border-r border-slate-200 bg-emerald-50 text-emerald-950 font-bold">부서</th>
@@ -581,7 +597,7 @@
         </div>
 
         <!-- 4 핵심 상태 셀렉트 -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-0.5">오픈 여부</label>
             <select id="p_isOpen" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white text-xs font-semibold">
@@ -597,8 +613,18 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">목표 개강</label>
-            <select id="p_targetMonth" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white text-xs font-semibold">
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">목표 연도</label>
+            <select id="p_targetYear" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white text-xs font-bold text-slate-800">
+              <option value="2025">2025년</option>
+              <option value="2026" selected>2026년</option>
+              <option value="2027">2027년</option>
+              <option value="2028">2028년</option>
+              <option value="장기">장기</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">목표 월</label>
+            <select id="p_targetMonth" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white text-xs font-bold text-slate-800">
               <option value="1월">1월</option>
               <option value="2월">2월</option>
               <option value="3월">3월</option>
@@ -609,7 +635,7 @@
               <option value="8월">8월</option>
               <option value="9월">9월</option>
               <option value="10월">10월</option>
-              <option value="11월">11월</option>
+              <option value="11월" selected>11월</option>
               <option value="12월">12월</option>
               <option value="장기">장기</option>
             </select>
@@ -887,6 +913,40 @@
             <strong id="finishCourseFruitCount" class="text-brand-600">0명</strong>
           </div>
         </div>
+
+        <!-- 다음 개강 이월 선택 옵션 -->
+        <div class="space-y-2 p-3.5 bg-indigo-50/80 rounded-xl border border-indigo-200">
+          <label class="block font-bold text-indigo-950 text-xs flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-turn-right text-indigo-600"></i> 진행 중인 섭외자 명단 처리 방식
+            </span>
+            <span class="text-[10px] text-indigo-700 font-extrabold" id="rolloverTargetLabel">다음: 12월 개강</span>
+          </label>
+          <div class="space-y-1.5 text-[11px]">
+            <label class="flex items-start gap-2 p-2 bg-white rounded-lg border border-indigo-200 cursor-pointer hover:border-indigo-400 shadow-2xs">
+              <input type="radio" name="finishRolloverAction" value="rollover" checked class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+              <div>
+                <span class="font-black text-indigo-950">다음 개강으로 자동 이월하기 (추천)</span>
+                <p class="text-[10.5px] text-slate-600 mt-0.5 leading-snug">수료/완료되지 않고 진행 중인 섭외자들을 다음 달(<span id="rolloverNextMonthLabel" class="font-bold text-indigo-700">12월</span>) 개강 목표로 자동 변경하여 연속 관리합니다.</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-slate-300">
+              <input type="radio" name="finishRolloverAction" value="keep" class="mt-0.5 text-slate-600 focus:ring-slate-500">
+              <div>
+                <span class="font-bold text-slate-800">해당 개강에 그대로 보존 (목표 유지)</span>
+                <p class="text-[10.5px] text-slate-500 mt-0.5 leading-snug">섭외자의 개강목표를 변경하지 않고 현재 상태 그대로 보존합니다.</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-slate-300">
+              <input type="radio" name="finishRolloverAction" value="clear" class="mt-0.5 text-rose-600 focus:ring-rose-500">
+              <div>
+                <span class="font-bold text-rose-800">아카이브에만 보관하고 명단 초기화</span>
+                <p class="text-[10.5px] text-slate-500 mt-0.5 leading-snug">현재 개강 아카이브에만 안전하게 스냅샷을 저장하고 활성 목록에서 제외합니다.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
         <p class="text-[11px] text-slate-400">
           * 종료 후 언제든지 [보관된 개강 불러오기]를 통해 당시 명단과 일정을 100% 원상 복원할 수 있습니다.
         </p>
@@ -1009,7 +1069,7 @@
     let currentCalendarDate = new Date();
     let selectedCalendarDate = formatDateYMD(new Date());
 
-    let currentMobileSection = 'prospects';
+    let currentMobileSection = 'calendar';
     let prospectViewMode = (window.innerWidth < 1024) ? 'card' : 'table';
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -1022,7 +1082,7 @@
     function initMobileView() {
       setProspectViewMode(window.innerWidth < 1024 ? 'card' : 'table');
       if (window.innerWidth < 1024) {
-        switchMobileSection('prospects');
+        switchMobileSection('calendar');
       } else {
         switchMobileSection('all');
       }
@@ -1122,6 +1182,13 @@
           if (parsed.isCumulativeGoalMode !== undefined) {
             isCumulativeGoalMode = parsed.isCumulativeGoalMode;
           }
+          if (prospects && prospects.length > 0) {
+            prospects.forEach(p => {
+              if (!p.targetYear) {
+                p.targetYear = (p.targetMonth === '장기' ? '장기' : '2026');
+              }
+            });
+          }
           return;
         }
 
@@ -1139,6 +1206,13 @@
           courseMeta = oldM ? JSON.parse(oldM) : {};
           courseGoals = oldG ? JSON.parse(oldG) : {};
           archivedCourses = oldA ? JSON.parse(oldA) : {};
+          if (prospects && prospects.length > 0) {
+            prospects.forEach(p => {
+              if (!p.targetYear) {
+                p.targetYear = (p.targetMonth === '장기' ? '장기' : '2026');
+              }
+            });
+          }
           saveAllToStorage();
           return;
         }
@@ -1146,7 +1220,7 @@
         // 초기 샘플 데이터 1회 세팅
         prospects = [
           {
-            id: 'p-init-1', isOpen: '오픈', infoSheet: 'O', targetMonth: '11월', stage: '찾기',
+            id: 'p-init-1', isOpen: '오픈', infoSheet: 'O', targetYear: '2026', targetMonth: '11월', stage: '찾기',
             guideDept: '청년회', guideRegion: '1지역', guideSection: '1구역', guideName: '홍길동',
             teacherDept: '청년회', teacherRegion: '1지역', teacherSection: '1구역', teacherName: '박교사',
             contactType: '노방섭외', name: '이알곡', genderAge: '남/01년',
@@ -1279,7 +1353,14 @@
             const data = doc.data();
             if (data && !isRemoteUpdating) {
               isRemoteUpdating = true;
-              if (Array.isArray(data.prospects)) prospects = data.prospects;
+              if (Array.isArray(data.prospects)) {
+                prospects = data.prospects;
+                prospects.forEach(p => {
+                  if (!p.targetYear) {
+                    p.targetYear = (p.targetMonth === '장기' ? '장기' : '2026');
+                  }
+                });
+              }
               if (Array.isArray(data.calendarEvents)) calendarEvents = data.calendarEvents;
               if (data.courseSchedules) courseSchedules = data.courseSchedules;
               if (data.courseMeta) courseMeta = data.courseMeta;
@@ -1419,7 +1500,8 @@
       prospects.forEach(p => {
         const opt = document.createElement('option');
         opt.value = p.id;
-        const details = [p.stage || '찾기', p.targetMonth || '목표미정'].filter(Boolean).join(' / ');
+        const targetLabel = (p.targetYear && p.targetYear !== '장기' ? p.targetYear + '년 ' : '') + (p.targetMonth || '목표미정');
+        const details = [p.stage || '찾기', targetLabel].filter(Boolean).join(' / ');
         opt.textContent = `${p.name || '무명'} (${details})${p.phone ? ' - ' + p.phone : ''}`;
         if (p.id === currentVal) opt.selected = true;
         select.appendChild(opt);
@@ -1537,39 +1619,39 @@
 
         const cell = document.createElement('div');
         cell.onclick = () => selectCalendarDate(dateStr);
-        cell.className = `calendar-cell p-1 rounded-xl border transition-all cursor-pointer flex flex-col justify-start relative group ${
+        cell.className = `calendar-cell p-1 rounded-xl border transition-all cursor-pointer flex flex-col justify-start relative group overflow-hidden ${
           isSelected ? 'border-brand-600 bg-brand-50/90 ring-2 ring-brand-600' : isToday ? 'border-brand-500 bg-blue-50/50 ring-2 ring-brand-500/50' : 'border-slate-200/90 bg-white hover:border-brand-500 hover:bg-blue-50/20 shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
         }`;
 
         let eventsHtml = '';
         if (dayEvents.length > 0) {
-          eventsHtml = '<div class="space-y-1 mt-1 w-full">';
+          eventsHtml = '<div class="space-y-0.5 mt-0.5 w-full overflow-hidden">';
           dayEvents.slice(0, 2).forEach(ev => {
             if (ev.isCourseSchedule) {
-              // 말줄임 제거, 줄바꿈 자연스럽게 허용하여 모든 텍스트 표기
+              // 행/열 잘림 방지: break-all과 leading-tight로 단어 잘림 없이 유연하게 줄바꿈
               eventsHtml += `
-                <div class="text-[9.5px] px-1.5 py-0.5 rounded font-extrabold bg-amber-500 text-white border border-amber-600/30 shadow-2xs leading-tight whitespace-normal break-keep" title="[⭐개강] ${escapeHtml(ev.title)}">
+                <div class="text-[8px] sm:text-[9px] px-1 py-0.5 rounded font-extrabold bg-amber-500 text-white border border-amber-600/30 shadow-2xs leading-tight whitespace-normal break-all" title="[⭐개강] ${escapeHtml(ev.title)}">
                   <span class="text-white mr-0.5">⭐</span>${escapeHtml(ev.title)}
                 </div>
               `;
             } else if (ev.category === '섭외자 만남') {
               const mStyle = getMeetingTypeStyle(ev.meetingType);
               eventsHtml += `
-                <div class="text-[9.5px] px-1.5 py-0.5 rounded font-semibold ${mStyle} leading-tight whitespace-normal break-keep" title="[🤝${escapeHtml(ev.meetingType || '만남')}] ${escapeHtml(ev.target || ev.title)}">
-                  <span class="text-[9px]">🤝</span><span class="font-extrabold">[${escapeHtml(ev.meetingType || '만남')}]</span> ${escapeHtml(ev.target || ev.title)}
+                <div class="text-[8px] sm:text-[9px] px-1 py-0.5 rounded font-semibold ${mStyle} leading-tight whitespace-normal break-all" title="[🤝${escapeHtml(ev.meetingType || '만남')}] ${escapeHtml(ev.target || ev.title)}">
+                  <span class="text-[8px]">🤝</span><span class="font-extrabold">[${escapeHtml(ev.meetingType || '만남')}]</span> ${escapeHtml(ev.target || ev.title)}
                 </div>
               `;
             } else {
               const badgeColor = getCategoryColor(ev.category);
               eventsHtml += `
-                <div class="text-[9.5px] px-1.5 py-0.5 rounded font-medium ${badgeColor} leading-tight whitespace-normal break-keep" title="${escapeHtml(ev.title)}">
+                <div class="text-[8px] sm:text-[9px] px-1 py-0.5 rounded font-medium ${badgeColor} leading-tight whitespace-normal break-all" title="${escapeHtml(ev.title)}">
                   ${escapeHtml(ev.title)}
                 </div>
               `;
             }
           });
           if (dayEvents.length > 2) {
-            eventsHtml += `<div class="text-[8.5px] text-slate-400 font-medium pl-0.5">+${dayEvents.length - 2}개</div>`;
+            eventsHtml += `<div class="text-[8px] sm:text-[8.5px] text-slate-400 font-medium pl-0.5 leading-tight">+${dayEvents.length - 2}개</div>`;
           }
           eventsHtml += '</div>';
         }
@@ -1579,7 +1661,7 @@
         const hasOther = dayEvents.some(e => !e.isCourseSchedule && e.category !== '섭외자 만남');
 
         cell.innerHTML = `
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between shrink-0">
             <span class="text-[11px] ${isToday ? 'w-5 h-5 rounded-full bg-brand-600 text-white font-black flex items-center justify-center text-[10px] shadow-2xs' : 'text-slate-800 font-extrabold ml-0.5'}">
               ${day}
             </span>
@@ -1615,35 +1697,35 @@
       container.innerHTML = dayEvents.map(e => {
         if (e.isCourseSchedule) {
           return `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[11px] text-amber-900 shrink-0 font-semibold shadow-2xs">
-              <span class="text-amber-500 font-bold">⭐ [개강 마감]</span>
-              <span class="max-w-[150px] truncate font-extrabold">${escapeHtml(e.title)}</span>
-              <span class="text-amber-700 text-[10px]">(${escapeHtml(e.target)})</span>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[11px] text-amber-900 font-semibold shadow-2xs break-all">
+              <span class="text-amber-500 font-bold shrink-0">⭐ [개강 마감]</span>
+              <span class="font-extrabold break-all">${escapeHtml(e.title)}</span>
+              <span class="text-amber-700 text-[10px] shrink-0">(${escapeHtml(e.target)})</span>
             </div>
           `;
         }
         if (e.category === '섭외자 만남') {
           const badgeStyle = getMeetingTypeBadgeStyle(e.meetingType);
           return `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] ${badgeStyle} shrink-0 font-medium shadow-2xs">
-              <span class="font-extrabold text-indigo-700"><i class="fa-solid fa-handshake"></i> [${escapeHtml(e.meetingType || '만남')}]</span>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] ${badgeStyle} font-medium shadow-2xs break-all flex-wrap">
+              <span class="font-extrabold text-indigo-700 shrink-0"><i class="fa-solid fa-handshake"></i> [${escapeHtml(e.meetingType || '만남')}]</span>
               <span class="font-bold text-slate-900">${escapeHtml(e.target || '섭외자')}</span>
-              ${e.time ? `<span class="text-slate-500 font-mono text-[10px]"><i class="fa-regular fa-clock text-[9px]"></i> ${escapeHtml(e.time)}</span>` : ''}
-              ${e.location ? `<span class="text-slate-500 text-[10px]"><i class="fa-solid fa-location-dot text-[9px]"></i> ${escapeHtml(e.location)}</span>` : ''}
+              ${e.time ? `<span class="text-slate-500 font-mono text-[10px] shrink-0"><i class="fa-regular fa-clock text-[9px]"></i> ${escapeHtml(e.time)}</span>` : ''}
+              ${e.location ? `<span class="text-slate-500 text-[10px] shrink-0"><i class="fa-solid fa-location-dot text-[9px]"></i> ${escapeHtml(e.location)}</span>` : ''}
               ${e.title && e.title !== `[${e.meetingType}] ${e.target}` ? `<span class="text-slate-600 text-[10px]">(${escapeHtml(e.title)})</span>` : ''}
-              <button onclick="deleteCalendarEvent('${e.id}', event)" class="text-slate-400 hover:text-rose-600 ml-1 cursor-pointer" title="일정 삭제">
+              <button onclick="deleteCalendarEvent('${e.id}', event)" class="text-slate-400 hover:text-rose-600 ml-1 cursor-pointer shrink-0" title="일정 삭제">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
           `;
         }
         return `
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] ${getCategoryBadgeStyle(e.category)} shrink-0 font-medium shadow-2xs">
-            <span class="font-bold">[${escapeHtml(e.category)}]</span>
-            <span class="max-w-[140px] truncate text-slate-800 font-semibold">${escapeHtml(e.title)}</span>
-            ${e.target ? `<span class="text-slate-500 text-[10px]">(${escapeHtml(e.target)})</span>` : ''}
-            ${e.time ? `<span class="text-slate-500 font-mono text-[10px]"><i class="fa-regular fa-clock text-[9px]"></i> ${escapeHtml(e.time)}</span>` : ''}
-            <button onclick="deleteCalendarEvent('${e.id}', event)" class="text-slate-400 hover:text-rose-500 ml-0.5 cursor-pointer" title="일정 삭제">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] ${getCategoryBadgeStyle(e.category)} font-medium shadow-2xs break-all flex-wrap">
+            <span class="font-bold shrink-0">[${escapeHtml(e.category)}]</span>
+            <span class="text-slate-800 font-semibold break-all">${escapeHtml(e.title)}</span>
+            ${e.target ? `<span class="text-slate-500 text-[10px] shrink-0">(${escapeHtml(e.target)})</span>` : ''}
+            ${e.time ? `<span class="text-slate-500 font-mono text-[10px] shrink-0"><i class="fa-regular fa-clock text-[9px]"></i> ${escapeHtml(e.time)}</span>` : ''}
+            <button onclick="deleteCalendarEvent('${e.id}', event)" class="text-slate-400 hover:text-rose-500 ml-0.5 cursor-pointer shrink-0" title="일정 삭제">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -1991,7 +2073,7 @@
 
       const goalsObj = courseGoals[key];
       const curMonthStr = `${month}월`;
-      const curProspects = prospects.filter(p => p.targetMonth === curMonthStr);
+      const curProspects = prospects.filter(p => (p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026')) === year && p.targetMonth === curMonthStr);
 
       let totalTarget = 0;
       let totalActual = curProspects.length;
@@ -2083,19 +2165,34 @@
       showToast('모든 개강 목표가 0명으로 리셋되었습니다.');
     }
 
-    // ================= 개강 종료 & 아카이브 저장 & 초기화 =================
+    // ================= 개강 종료 & 아카이브 저장 & 이월 & 분석 =================
     function openFinishCourseModal() {
       const curKey = getSelectedCourseKey();
-      const [year, month] = curKey.split('-');
-      const courseArchiveName = `${month}월 개강`;
-      const curTargetMonth = `${month}월`;
-      const curProspects = prospects.filter(p => p.targetMonth === curTargetMonth);
+      const [yearStr, monthStr] = curKey.split('-');
+      const y = parseInt(yearStr, 10);
+      const m = parseInt(monthStr, 10);
+
+      let nextY = y;
+      let nextM = m + 1;
+      if (nextM > 12) {
+        nextM = 1;
+        nextY = y + 1;
+      }
+
+      const courseArchiveName = `${yearStr}년 ${m}월 개강`;
+      const curTargetMonth = `${m}월`;
+      const curProspects = prospects.filter(p => (p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026')) === yearStr && p.targetMonth === curTargetMonth);
       const fruitCount = curProspects.filter(p => ['복음방', 'OT', '센터'].includes(p.stage)).length;
 
-      document.getElementById('finishModalTitle').innerText = `${year}년 ${month}월 개강 공식 종료`;
+      document.getElementById('finishModalTitle').innerHTML = `<i class="fa-solid fa-flag-checkered text-rose-600 mr-1.5"></i> ${yearStr}년 ${m}월 개강 공식 종료`;
       document.getElementById('finishArchiveNameLabel').innerText = `'${courseArchiveName}'`;
       document.getElementById('finishCourseTotalCount').innerText = `${curProspects.length}명`;
       document.getElementById('finishCourseFruitCount').innerText = `${fruitCount}명`;
+
+      const targetLabelEl = document.getElementById('rolloverTargetLabel');
+      if (targetLabelEl) targetLabelEl.innerText = `다음: ${nextY}년 ${nextM}월 개강`;
+      const nextMonthLabelEl = document.getElementById('rolloverNextMonthLabel');
+      if (nextMonthLabelEl) nextMonthLabelEl.innerText = `${nextY}년 ${nextM}월`;
 
       document.getElementById('finishCourseModal').classList.remove('hidden');
     }
@@ -2106,21 +2203,38 @@
 
     function executeFinishCourse() {
       const curKey = getSelectedCourseKey();
-      const [year, month] = curKey.split('-');
-      const courseArchiveName = `${month}월 개강`;
-      const curTargetMonth = `${month}월`;
+      const [yearStr, monthStr] = curKey.split('-');
+      const y = parseInt(yearStr, 10);
+      const m = parseInt(monthStr, 10);
 
-      const targetProspects = prospects.filter(p => p.targetMonth === curTargetMonth);
+      let nextY = y;
+      let nextM = m + 1;
+      if (nextM > 12) {
+        nextM = 1;
+        nextY = y + 1;
+      }
+
+      const courseArchiveName = `${yearStr}년 ${m}월 개강`;
+      const curTargetMonth = `${m}월`;
+      const nextTargetMonth = `${nextM}월`;
+      const nextTargetYear = String(nextY);
+
+      const targetProspects = prospects.filter(p => (p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026')) === yearStr && p.targetMonth === curTargetMonth);
       const stageCounts = {};
       STAGES_LIST.forEach(st => {
         stageCounts[st] = targetProspects.filter(p => p.stage === st).length;
       });
 
+      const actionRadio = document.querySelector('input[name="finishRolloverAction"]:checked');
+      const action = actionRadio ? actionRadio.value : 'rollover';
+
+      let rolledOverCount = 0;
+
       const archiveSnapshot = {
         archiveId: 'arch-' + Date.now(),
         archiveName: courseArchiveName,
-        year: year,
-        month: month,
+        year: yearStr,
+        month: monthStr,
         closedAt: new Date().toISOString(),
         closedDateFormatted: formatDateYMD(new Date()),
         totalCount: targetProspects.length,
@@ -2129,13 +2243,26 @@
         prospectsSnapshot: JSON.parse(JSON.stringify(targetProspects)),
         schedules: JSON.parse(JSON.stringify(courseSchedules[curKey] || [])),
         meta: JSON.parse(JSON.stringify(courseMeta[curKey] || {})),
-        goals: JSON.parse(JSON.stringify(courseGoals[curKey] || {}))
+        goals: JSON.parse(JSON.stringify(courseGoals[curKey] || {})),
+        rolloverAction: action,
+        rolloverTarget: action === 'rollover' ? `${nextY}년 ${nextM}월` : ''
       };
 
       archivedCourses[courseArchiveName] = archiveSnapshot;
 
-      // 당월 활성 섭외자 데이터 초기화
-      prospects = prospects.filter(p => p.targetMonth !== curTargetMonth);
+      if (action === 'rollover') {
+        // 다음 개강으로 자동 이월
+        targetProspects.forEach(p => {
+          p.targetYear = nextTargetYear;
+          p.targetMonth = nextTargetMonth;
+          rolledOverCount++;
+        });
+      } else if (action === 'clear') {
+        // 명단 초기화 (아카이브에만 보관)
+        prospects = prospects.filter(p => !((p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026')) === yearStr && p.targetMonth === curTargetMonth));
+      } else {
+        // 'keep': 현재 개강 목표 그대로 보존
+      }
 
       saveAllToStorage();
       closeFinishCourseModal();
@@ -2143,8 +2270,22 @@
       renderProspectTable();
       renderCourseGoalsView();
       updateArchiveDropdown();
+
+      // 종료 직후 해당 개강의 종합 분석 리포트를 즉시 표시
       switchCourseView('analysis');
-      showToast(`🎉 '${courseArchiveName}' 데이터가 안전하게 저장되고 초기화되었습니다.`);
+      loadArchivedCourseView(courseArchiveName);
+      const archiveSel = document.getElementById('archiveHistorySelect');
+      if (archiveSel) archiveSel.value = courseArchiveName;
+
+      let msg = `🎉 '${courseArchiveName}' 공식 종료 완료!`;
+      if (action === 'rollover') {
+        msg += ` ${rolledOverCount}명이 [${nextY}년 ${nextM}월] 개강으로 자동 이월되었습니다.`;
+      } else if (action === 'clear') {
+        msg += ` 명단은 아카이브에 안전하게 영구 보관되었습니다.`;
+      } else {
+        msg += ` 목표 정보가 현재 상태로 보존되었습니다.`;
+      }
+      showToast(msg);
     }
 
     // ================= 보관된 개강 불러오기 =================
@@ -2260,20 +2401,34 @@
 
       STAGES_LIST.forEach(st => {
         const c = arch.stageCounts[st] || 0;
+        const pct = arch.totalCount > 0 ? Math.round((c / arch.totalCount) * 100) : 0;
         const card = document.createElement('div');
         card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2 text-center flex flex-col justify-between';
         card.innerHTML = `
           <div class="text-[10px] font-bold text-slate-700">${st}</div>
           <div class="text-base font-extrabold text-slate-900 my-0.5">${c}<span class="text-[10px] font-normal text-slate-500 ml-0.5">명</span></div>
-          <div class="text-[9px] text-amber-600 font-semibold pt-0.5 border-t border-slate-200">종료 보관</div>
+          <div class="text-[9px] text-brand-600 font-semibold pt-0.5 border-t border-slate-200">${pct}% (비중)</div>
         `;
         grid.appendChild(card);
       });
 
-      document.getElementById('analysisInsightTitle').innerText = `${arch.archiveName} 보관 결과 요약`;
+      document.getElementById('analysisInsightTitle').innerText = `${arch.archiveName} 보관 결과 종합 분석`;
+      const centerOT = (arch.stageCounts['복음방'] || 0) + (arch.stageCounts['OT'] || 0) + (arch.stageCounts['센터'] || 0);
+      const conversionRate = arch.totalCount > 0 ? Math.round((centerOT / arch.totalCount) * 100) : 0;
+
+      let rolloverDetail = '';
+      if (arch.rolloverAction === 'rollover') {
+        rolloverDetail = `<br>• <strong>이월 상태:</strong> 진행 중이던 인원들이 다음 개강(<strong>${escapeHtml(arch.rolloverTarget || '익월')}</strong>)으로 <strong>자동 이월</strong>되어 연속 관리가 유지됩니다.`;
+      } else if (arch.rolloverAction === 'clear') {
+        rolloverDetail = `<br>• <strong>명단 처리:</strong> 당시 명단은 본 아카이브에 영구 스냅샷으로 안전하게 보존되었습니다.`;
+      } else {
+        rolloverDetail = `<br>• <strong>명단 처리:</strong> 해당 개강 목표로 활성 명단이 보존되어 있습니다.`;
+      }
+
       document.getElementById('analysisInsightDesc').innerHTML = `
         ${arch.closedDateFormatted}에 공식 종료된 <strong>${arch.archiveName}</strong>의 총 인원은 <strong>${arch.totalCount}명</strong>이며, 
-        핵심 결실 단계(복음방·OT·센터) 인원은 총 <strong>${arch.fruitCount}명</strong>으로 아카이브에 영구 저장되어 있습니다.
+        핵심 결실 단계(복음방·OT·센터) 인원은 총 <strong>${arch.fruitCount}명</strong> (결실 전환율: <strong class="text-brand-600">${conversionRate}%</strong>)입니다.${rolloverDetail}
+        <br><span class="text-slate-400 text-[10px] mt-1 inline-block">* 언제든지 [보관된 개강 불러오기]를 통해 당시 명단과 일정을 100% 원상 복원할 수 있습니다.</span>
       `;
     }
 
@@ -2284,8 +2439,23 @@
       const curMonth = parseInt(monthStr, 10);
       const curYear = parseInt(yearStr, 10);
 
+      const curArchiveName = `${yearStr}년 ${curMonth}월 개강`;
+      const curArchiveAlt = `${curMonth}월 개강`;
+      const existingArchive = archivedCourses[curArchiveName] || archivedCourses[curArchiveAlt];
+
+      const curMonthStr = `${curMonth}월`;
+      const curProspects = prospects.filter(p => (p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026')) === yearStr && p.targetMonth === curMonthStr);
+
+      // 만약 활성 인원이 0명이고 이미 보관된 개강 데이터가 존재하면 해당 아카이브 분석을 자동으로 보여줌
+      if (curProspects.length === 0 && existingArchive) {
+        loadArchivedCourseView(curArchiveName in archivedCourses ? curArchiveName : curArchiveAlt);
+        const archiveSel = document.getElementById('archiveHistorySelect');
+        if (archiveSel) archiveSel.value = curArchiveName in archivedCourses ? curArchiveName : curArchiveAlt;
+        return;
+      }
+
       document.getElementById('analysisArchivedBadge').classList.add('hidden');
-      document.getElementById('analysisTitleMonth').innerText = `${curMonth}월`;
+      document.getElementById('analysisTitleMonth').innerText = `${curYear}년 ${curMonth}월`;
 
       let prevMonth = curMonth - 1;
       let prevYear = curYear;
@@ -2294,19 +2464,19 @@
         prevYear = curYear - 1;
       }
 
-      const curMonthStr = `${curMonth}월`;
       const prevMonthStr = `${prevMonth}월`;
-      const curProspects = prospects.filter(p => p.targetMonth === curMonthStr);
-      
-      const prevArchiveName = `${prevMonth}월 개강`;
+      const prevArchiveName = `${prevYear}년 ${prevMonth}월 개강`;
+      const prevArchiveAlt = `${prevMonth}월 개강`;
+      const prevArch = archivedCourses[prevArchiveName] || archivedCourses[prevArchiveAlt];
+
       let prevCounts = {};
       let prevTotal = 0;
 
-      if (archivedCourses[prevArchiveName]) {
-        prevCounts = archivedCourses[prevArchiveName].stageCounts;
-        prevTotal = archivedCourses[prevArchiveName].totalCount;
+      if (prevArch) {
+        prevCounts = prevArch.stageCounts || {};
+        prevTotal = prevArch.totalCount || 0;
       } else {
-        const prevProspects = prospects.filter(p => p.targetMonth === prevMonthStr);
+        const prevProspects = prospects.filter(p => (p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026')) === String(prevYear) && p.targetMonth === prevMonthStr);
         prevTotal = prevProspects.length;
         STAGES_LIST.forEach(st => {
           prevCounts[st] = prevProspects.filter(p => p.stage === st).length;
@@ -2347,7 +2517,7 @@
       });
 
       const totalDiff = curProspects.length - prevTotal;
-      let insightDesc = `현재 <strong>${curMonth}월 개강</strong> 목표 인원은 총 <strong>${curProspects.length}명</strong>입니다. `;
+      let insightDesc = `현재 <strong>${curYear}년 ${curMonth}월 개강</strong> 목표 인원은 총 <strong>${curProspects.length}명</strong>입니다. `;
       if (totalDiff > 0) insightDesc += `직전 ${prevMonth}월(${prevTotal}명) 대비 <strong>총 ${totalDiff}명 증가</strong>하며 호조를 보이고 있습니다. `;
       else if (totalDiff < 0) insightDesc += `직전 ${prevMonth}월(${prevTotal}명) 대비 <strong>총 ${Math.abs(totalDiff)}명 감소</strong>하여 관리가 요구됩니다. `;
       else insightDesc += `직전 ${prevMonth}월과 총원 규모가 안정적으로 유지되고 있습니다. `;
@@ -2355,7 +2525,7 @@
       const centerOrOTCount = (curCounts['복음방'] || 0) + (curCounts['OT'] || 0) + (curCounts['센터'] || 0);
       insightDesc += `핵심 결실 단계(복음방·OT·센터)에는 총 <strong>${centerOrOTCount}명</strong>이 편성되어 있습니다.`;
 
-      document.getElementById('analysisInsightTitle').innerText = `${curMonth}월 개강 성과 요약 분석`;
+      document.getElementById('analysisInsightTitle').innerText = `${curYear}년 ${curMonth}월 개강 성과 요약 분석`;
       document.getElementById('analysisInsightDesc').innerHTML = insightDesc;
     }
 
@@ -2365,6 +2535,12 @@
       document.getElementById('editProspectId').value = '';
       document.getElementById('p_photoBase64').value = '';
       resetPhotoPreview();
+
+      const curYearVal = document.getElementById('courseYearSelect') ? document.getElementById('courseYearSelect').value : '2026';
+      const targetYearSelect = document.getElementById('p_targetYear');
+      if (targetYearSelect) {
+        targetYearSelect.value = curYearVal;
+      }
 
       const curMonthVal = document.getElementById('courseMonthSelect') ? document.getElementById('courseMonthSelect').value + '월' : '11월';
       const targetMonthSelect = document.getElementById('p_targetMonth');
@@ -2402,6 +2578,11 @@
       document.getElementById('p_isOpen').value = p.isOpen || '비오픈';
       const infoSheetEl = document.getElementById('p_infoSheet');
       if (infoSheetEl) infoSheetEl.value = p.infoSheet || 'X';
+
+      const targetYearSelect = document.getElementById('p_targetYear');
+      if (targetYearSelect) {
+        targetYearSelect.value = p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026');
+      }
       document.getElementById('p_targetMonth').value = p.targetMonth || '11월';
       document.getElementById('p_stage').value = p.stage || '찾기';
 
@@ -2472,10 +2653,14 @@
         return;
       }
 
+      const targetYearVal = document.getElementById('p_targetYear') ? document.getElementById('p_targetYear').value : '2026';
+      const targetMonthVal = document.getElementById('p_targetMonth') ? document.getElementById('p_targetMonth').value : '11월';
+
       const data = {
         isOpen: document.getElementById('p_isOpen').value,
         infoSheet: document.getElementById('p_infoSheet') ? document.getElementById('p_infoSheet').value : 'X',
-        targetMonth: document.getElementById('p_targetMonth').value,
+        targetYear: targetYearVal,
+        targetMonth: targetMonthVal,
         stage: document.getElementById('p_stage').value,
         guideDept: document.getElementById('p_guideDept').value,
         guideRegion: document.getElementById('p_guideRegion').value,
@@ -2515,11 +2700,22 @@
       showToast(id ? `'${nameVal}' 섭외자 정보가 수정되었습니다.` : `'${nameVal}' 섭외자가 정상적으로 등록되었습니다!`);
     }
 
+    function getTargetSortWeight(p) {
+      const y = p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026');
+      const m = p.targetMonth || '11월';
+      if (y === '장기' || m === '장기') return 999999;
+      const yearNum = parseInt(y, 10) || 2026;
+      const monthNum = parseInt(m.replace(/[^0-9]/g, ''), 10) || 0;
+      return yearNum * 100 + monthNum;
+    }
+
     // ================= 섭외자 테이블 & 모바일 카드 렌더링 및 인라인 수정 =================
     function renderProspectTable() {
       const filterOpen = document.getElementById('filterOpen').value;
       const filterInfoSheet = document.getElementById('filterInfoSheet') ? document.getElementById('filterInfoSheet').value : 'ALL';
       const filterStage = document.getElementById('filterStage').value;
+      const filterYearEl = document.getElementById('filterYear');
+      const filterYear = filterYearEl ? filterYearEl.value : 'ALL';
       const filterMonth = document.getElementById('filterMonth').value;
       const search = document.getElementById('searchInput').value.trim().toLowerCase();
 
@@ -2530,17 +2726,24 @@
           if (sheetVal !== filterInfoSheet) return false;
         }
         if (filterStage !== 'ALL' && p.stage !== filterStage) return false;
+        if (filterYear !== 'ALL') {
+          const pYear = p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026');
+          if (pYear !== filterYear) return false;
+        }
         if (filterMonth !== 'ALL' && p.targetMonth !== filterMonth) return false;
 
         if (search) {
           const combined = [
             p.name, p.guideName, p.teacherName, p.contactType, 
-            p.phone, p.address, p.job, p.notes, p.stage, p.targetMonth
+            p.phone, p.address, p.job, p.notes, p.stage, p.targetYear, p.targetMonth
           ].join(' ').toLowerCase();
           if (!combined.includes(search)) return false;
         }
         return true;
       });
+
+      // 개강목표 연도와 월별 순서대로 명단 정렬 (관리 시 연도/월별 일목요연 정리)
+      list.sort((a, b) => getTargetSortWeight(a) - getTargetSortWeight(b));
 
       document.getElementById('prospectListCount').innerText = `(총 ${list.length}명 / 전체 ${prospects.length}명)`;
 
@@ -2609,12 +2812,19 @@
                 ${isSheetCompleted ? 'O' : 'X'}
               </button>
             </td>
-            <td class="py-2.5 px-2 text-center border-r border-slate-200">
-              <select onchange="updateProspectField('${p.id}', 'targetMonth', this.value)" class="bg-white hover:bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 text-xs text-slate-900 font-bold focus:bg-white outline-none cursor-pointer shadow-2xs">
-                ${['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','장기'].map(m => `
-                  <option value="${m}" ${p.targetMonth === m ? 'selected' : ''}>${m}</option>
-                `).join('')}
-              </select>
+            <td class="py-2.5 px-1.5 text-center border-r border-slate-200">
+              <div class="flex items-center justify-center gap-1">
+                <select onchange="updateProspectField('${p.id}', 'targetYear', this.value)" class="bg-white hover:bg-slate-50 border border-slate-200 rounded px-1 py-0.5 text-xs text-slate-900 font-bold focus:bg-white outline-none cursor-pointer shadow-2xs">
+                  ${['2025','2026','2027','2028','장기'].map(y => `
+                    <option value="${y}" ${(p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026')) === y ? 'selected' : ''}>${y === '장기' ? y : y + '년'}</option>
+                  `).join('')}
+                </select>
+                <select onchange="updateProspectField('${p.id}', 'targetMonth', this.value)" class="bg-white hover:bg-slate-50 border border-slate-200 rounded px-1 py-0.5 text-xs text-slate-900 font-bold focus:bg-white outline-none cursor-pointer shadow-2xs">
+                  ${['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','장기'].map(m => `
+                    <option value="${m}" ${p.targetMonth === m ? 'selected' : ''}>${m}</option>
+                  `).join('')}
+                </select>
+              </div>
             </td>
             <td class="py-2.5 px-2 text-center border-r border-slate-300">
               <select onchange="updateProspectField('${p.id}', 'stage', this.value)" class="rounded-full px-2.5 py-0.5 font-black text-[11px] border cursor-pointer outline-none shadow-2xs ${stageColor}">
@@ -2737,14 +2947,21 @@
                   <span>${isSheetCompleted ? 'O (완료)' : 'X (미완)'}</span>
                 </button>
 
-                <!-- 목표월 드롭다운 -->
+                <!-- 개강목표 (연/월) 드롭다운 -->
                 <div class="flex flex-col items-center justify-center bg-slate-100 rounded-lg p-0.5 border border-slate-200 shadow-2xs">
                   <span class="text-[9px] font-bold text-slate-500 scale-90">개강목표</span>
-                  <select onchange="updateProspectField('${p.id}', 'targetMonth', this.value)" class="bg-transparent font-black text-[11px] text-slate-900 outline-none cursor-pointer w-full text-center">
-                    ${['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','장기'].map(m => `
-                      <option value="${m}" ${p.targetMonth === m ? 'selected' : ''}>${m}</option>
-                    `).join('')}
-                  </select>
+                  <div class="flex items-center justify-center gap-0.5 w-full">
+                    <select onchange="updateProspectField('${p.id}', 'targetYear', this.value)" class="bg-transparent font-black text-[10px] text-slate-900 outline-none cursor-pointer text-center">
+                      ${['2025','2026','2027','2028','장기'].map(y => `
+                        <option value="${y}" ${(p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026')) === y ? 'selected' : ''}>${y === '장기' ? '장기' : y.slice(2) + '년'}</option>
+                      `).join('')}
+                    </select>
+                    <select onchange="updateProspectField('${p.id}', 'targetMonth', this.value)" class="bg-transparent font-black text-[10px] text-slate-900 outline-none cursor-pointer text-center">
+                      ${['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','장기'].map(m => `
+                        <option value="${m}" ${p.targetMonth === m ? 'selected' : ''}>${m}</option>
+                      `).join('')}
+                    </select>
+                  </div>
                 </div>
 
                 <!-- 전도단계 드롭다운 -->
@@ -2832,8 +3049,19 @@
       const p = prospects.find(item => item.id === id);
       if (p) {
         p[field] = value;
+        // 장기 선택 시 연도/월 상호 동기화
+        if (field === 'targetYear' && value === '장기') {
+          p.targetMonth = '장기';
+        } else if (field === 'targetMonth' && value === '장기') {
+          p.targetYear = '장기';
+        } else if (field === 'targetMonth' && value !== '장기' && p.targetYear === '장기') {
+          p.targetYear = (document.getElementById('courseYearSelect') ? document.getElementById('courseYearSelect').value : '2026');
+        } else if (field === 'targetYear' && value !== '장기' && p.targetMonth === '장기') {
+          p.targetMonth = (document.getElementById('courseMonthSelect') ? document.getElementById('courseMonthSelect').value + '월' : '11월');
+        }
+
         saveAllToStorage();
-        if (field === 'targetMonth' || field === 'stage') {
+        if (field === 'targetMonth' || field === 'targetYear' || field === 'stage') {
           renderCourseGoalsView();
           renderCourseAnalysisView();
         }
@@ -2882,10 +3110,11 @@
 
     // 빠른 행 추가 (모바일 카드 뷰 상태에서는 바로 입력 모달 표시)
     function addNewProspectRow() {
+      const curYear = (document.getElementById('courseYearSelect') ? document.getElementById('courseYearSelect').value : '2026');
       const curMonth = (document.getElementById('courseMonthSelect') ? document.getElementById('courseMonthSelect').value : '11') + '월';
       const newProspect = {
         id: 'p-' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
-        isOpen: '비오픈', infoSheet: 'X', targetMonth: curMonth, stage: '찾기',
+        isOpen: '비오픈', infoSheet: 'X', targetYear: curYear, targetMonth: curMonth, stage: '찾기',
         guideDept: '청년회', guideRegion: '1지역', guideSection: '1구역', guideName: '',
         teacherDept: '청년회', teacherRegion: '1지역', teacherSection: '1구역', teacherName: '',
         contactType: '', name: '새 섭외자', genderAge: '', phone: '', address: '', job: '',
@@ -2987,13 +3216,16 @@
         return;
       }
       const headers = [
-        '오픈여부', '30가지정보지', '목표개강', '전도단계',
+        '오픈여부', '30가지정보지', '목표개강연도', '목표개강월', '전도단계',
         '인도자부서', '인도자지역', '인도자구역', '인도자명',
         '교사부서', '교사지역', '교사구역', '교사명',
         '섭외유형', '이름', '성별나이', '전화번호', '사는곳', '하는일', '만남가능시간', '고민관심사', 'MBTI', '신앙', '특이사항'
       ];
       const rows = prospects.map(p => [
-        p.isOpen, p.infoSheet === 'O' ? 'O' : 'X', p.targetMonth, p.stage,
+        p.isOpen, p.infoSheet === 'O' ? 'O' : 'X',
+        p.targetYear || (p.targetMonth === '장기' ? '장기' : '2026'),
+        p.targetMonth || '11월',
+        p.stage,
         p.guideDept, p.guideRegion, p.guideSection, p.guideName,
         p.teacherDept, p.teacherRegion, p.teacherSection, p.teacherName,
         p.contactType, p.name, p.genderAge, p.phone, p.address, p.job, p.availableTime, p.interest, p.mbti, p.religion, p.notes
